@@ -21,6 +21,10 @@ export const authStorage = {
     localStorage.setItem(REFRESH_TOKEN_KEY, token);
   },
 
+  isAuthenticated() {
+  return !!this.getAccessToken();
+  },
+
   clear() {
     localStorage.removeItem(ACCESS_TOKEN_KEY);
     localStorage.removeItem(REFRESH_TOKEN_KEY);
