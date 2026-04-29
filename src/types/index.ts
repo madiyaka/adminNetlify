@@ -17,6 +17,7 @@ export interface LoginResponse {
 }
 
 export interface WaterBodyPassport {
+  surfaceArea?: number;
   area?: number;
   overgrowthArea?: number;
   altitude?: number;
@@ -29,6 +30,9 @@ export interface WaterBodyPassport {
   maxDepth?: number;
   avgDepth?: number;
   volume?: number;
+  salinity?: number;
+  inflow?: string;
+  outflow?: string;
 
   fisheryType?: string;
   fishProductivity?: number;
@@ -44,6 +48,9 @@ export interface WaterBodyPassport {
 export interface WaterBody {
   id: string;
   name: string;
+  type?: string | null;
+  region?: string | null;
+  description?: string | null;
   district?: string | null;
   locationDesc?: string | null;
   latitude?: number | null;
@@ -57,31 +64,12 @@ export interface WaterBody {
 export interface Measurement {
   id: string;
   waterBodyId: string;
-  recordDate?: string | null;
-
-  ph?: number | null;
+  date?: string | null;
+  waterLevel?: number | null;
+  temperature?: number | null;
+  pH?: number | null;
+  oxygen?: number | null;
+  transparency?: number | null;
   turbidity?: number | null;
-  dissolvedGases?: string | null;
-  biogenicCompounds?: string | null;
-  permanganateOxid?: number | null;
-
-  mineralization?: number | null;
-  salinity?: number | null;
-  hardness?: number | null;
-  calcium?: number | null;
-  magnesium?: number | null;
-  chlorides?: number | null;
-  sulfates?: number | null;
-  hydrocarbonates?: number | null;
-  potassiumSodium?: number | null;
-
-  overgrowthPercent?: number | null;
-  overgrowthDegree?: string | null;
-
-  phytoplanktonDev?: string | null;
-  zooplanktonTaxa?: string | null;
-  zooplanktonGroups?: string | null;
-  zoobenthosTaxa?: string | null;
-  zoobenthosGroups?: string | null;
-  trophicStatus?: string | null;
+  notes?: string | null;
 }

@@ -8,7 +8,7 @@ import { authStorage } from '@/lib/auth';
 export default function LoginPage() {
   const router = useRouter();
 
-  const [email, setEmail] = useState('');
+  const [login, setLogin] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -19,7 +19,7 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      const result = await api.login(email, password);
+      const result = await api.login(login, password);
 
       authStorage.setAccessToken(result.tokens.accessToken);
       authStorage.setRefreshToken(result.tokens.refreshToken);
@@ -42,13 +42,13 @@ export default function LoginPage() {
         <p>Вход администратора для работы с lakes-backend</p>
 
         <label className="field">
-          <span>Email</span>
+          <span>Login</span>
           <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="Введите email"
-            autoComplete="email"
+            type="text"
+            value={login}
+            onChange={(e) => setLogin(e.target.value)}
+            placeholder="Введите login"
+            autoComplete="username"
             required
           />
         </label>

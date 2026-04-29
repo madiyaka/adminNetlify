@@ -7,33 +7,29 @@ import Link from 'next/link';
 
 type WaterBodyForm = {
   name: string;
-  district: string;
-  locationDesc: string;
+  type: string;
+  region: string;
+  description: string;
   latitude: string;
   longitude: string;
-  cadastralNumber: string;
   passport: {
-    area: string;
+    surfaceArea: string;
     maxDepth: string;
     avgDepth: string;
-    fisheryType: string;
-    ichthyofauna: string;
   };
 };
 
 const emptyForm: WaterBodyForm = {
   name: '',
-  district: '',
-  locationDesc: '',
+  type: '',
+  region: '',
+  description: '',
   latitude: '',
   longitude: '',
-  cadastralNumber: '',
   passport: {
-    area: '',
+    surfaceArea: '',
     maxDepth: '',
     avgDepth: '',
-    fisheryType: '',
-    ichthyofauna: '',
   },
 };
 
@@ -45,11 +41,9 @@ function toNumber(value: string): number | undefined {
 
 function buildPassport(form: WaterBodyForm): WaterBodyPassport | undefined {
   const passport: WaterBodyPassport = {
-    area: toNumber(form.passport.area),
+    surfaceArea: toNumber(form.passport.surfaceArea),
     maxDepth: toNumber(form.passport.maxDepth),
     avgDepth: toNumber(form.passport.avgDepth),
-    fisheryType: form.passport.fisheryType.trim() || undefined,
-    ichthyofauna: form.passport.ichthyofauna.trim() || undefined,
   };
 
   const hasAnyValue = Object.values(passport).some(
@@ -89,14 +83,22 @@ export function WaterBodyManager() {
         alert('Введите название водоёма');
         return;
       }
+      if (!form.type.trim()) {
+        alert('Введите тип водоёма');
+        return;
+      }
+      if (!form.region.trim()) {
+        alert('Введите регион');
+        return;
+      }
 
       const payload = {
         name: form.name,
-        district: form.district.trim() || undefined,
-        locationDesc: form.locationDesc.trim() || undefined,
+        type: form.type.trim(),
+        region: form.region.trim(),
+        description: form.description.trim() || undefined,
         latitude: toNumber(form.latitude),
         longitude: toNumber(form.longitude),
-        cadastralNumber: form.cadastralNumber.trim() || undefined,
         passport: buildPassport(form),
       };
 
@@ -129,17 +131,15 @@ export function WaterBodyManager() {
     setEditingId(item.id);
     setForm({
       name: item.name || '',
-      district: item.district || '',
-      locationDesc: item.locationDesc || '',
+      type: item.type || '',
+      region: item.region || '',
+      description: item.description || '',
       latitude: item.latitude != null ? String(item.latitude) : '',
       longitude: item.longitude != null ? String(item.longitude) : '',
-      cadastralNumber: item.cadastralNumber || '',
       passport: {
-        area: item.passport?.area != null ? String(item.passport.area) : '',
+        surfaceArea: item.passport?.surfaceArea != null ? String(item.passport.surfaceArea) : '',
         maxDepth: item.passport?.maxDepth != null ? String(item.passport.maxDepth) : '',
         avgDepth: item.passport?.avgDepth != null ? String(item.passport.avgDepth) : '',
-        fisheryType: item.passport?.fisheryType || '',
-        ichthyofauna: item.passport?.ichthyofauna || '',
       },
     });
   }
@@ -152,11 +152,12 @@ export function WaterBodyManager() {
 
         <div className="form-grid">
           <input placeholder="Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-          <input placeholder="District" value={form.district} onChange={(e) => setForm({ ...form, district: e.target.value })} />
-          <input placeholder="Location" value={form.locationDesc} onChange={(e) => setForm({ ...form, locationDesc: e.target.value })} />
+          <input placeholder="Type" value={form.type} onChange={(e) => setForm({ ...form, type: e.target.value })} />
+          <input placeholder="Region" value={form.region} onChange={(e) => setForm({ ...form, region: e.target.value })} />
+          <input placeholder="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
           <input placeholder="Latitude" value={form.latitude} onChange={(e) => setForm({ ...form, latitude: e.target.value })} />
           <input placeholder="Longitude" value={form.longitude} onChange={(e) => setForm({ ...form, longitude: e.target.value })} />
-          <input placeholder="Cadastral" value={form.cadastralNumber} onChange={(e) => setForm({ ...form, cadastralNumber: e.target.value })} />
+          <input placeholder="Surface area" value={form.passport.surfaceArea} onChange={(e) => setForm({ ...form, passport: { ...form.passport, surfaceArea: e.target.value } })} />
         </div>
 
         <button className="btn" onClick={submit}>
@@ -175,8 +176,9 @@ export function WaterBodyManager() {
           <thead>
             <tr>
               <th>Name</th>
-              <th>District</th>
-              <th>Location</th>
+              <th>Type</th>
+              <th>Region</th>
+              <th>Description</th>
               <th>Lat</th>
               <th>Lng</th>
               <th>Measurements</th>
@@ -188,8 +190,9 @@ export function WaterBodyManager() {
             {items.map((item) => (
               <tr key={item.id}>
                 <td>{item.name}</td>
-                <td>{item.district || '—'}</td>
-                <td>{item.locationDesc || '—'}</td>
+                <td>{item.type || '—'}</td>
+                <td>{item.region || '—'}</td>
+                <td>{item.description || '—'}</td>
                 <td>{item.latitude ?? '—'}</td>
                 <td>{item.longitude ?? '—'}</td>
                 <td>{item.measurements?.length ?? 0}</td>

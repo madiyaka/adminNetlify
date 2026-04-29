@@ -7,7 +7,7 @@ import {
 } from '@/types';
 import { authStorage } from './auth';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://lale-backend-2-nxdv.onrender.com';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'https://lale-backend-2-www7.onrender.com';
 
 type RequestOptions = RequestInit & {
   token?: string;
@@ -127,13 +127,32 @@ async function request<T = unknown>(
 export const api = {
   // AUTH
 
-  login: async (email: string, password: string): Promise<LoginResponse> => {
-    return request<LoginResponse>('/auth/login', {
+  login: async (login: string, password: string): Promise<LoginResponse> => {
+    const response = await request<
+      | LoginResponse
+      | {
+          user: LoginResponse['user'];
+          accessToken: string;
+          refreshToken: string;
+        }
+    >('/auth/login', {
       method: 'POST',
       skipAuth: true,
       retryOnUnauthorized: false,
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ login, password }),
     });
+
+    if ('tokens' in response) {
+      return response;
+    }
+
+    return {
+      user: response.user,
+      tokens: {
+        accessToken: response.accessToken,
+        refreshToken: response.refreshToken,
+      },
+    };
   },
 
   register: async (
@@ -188,7 +207,7 @@ export const api = {
     },
   ): Promise<User> => {
     return request<User>(`/users/${id}`, {
-      method: 'PATCH',
+      method: 'PUT',
       body: JSON.stringify(body),
     });
   },
@@ -215,12 +234,11 @@ export const api = {
 
   createWaterBody: async (body: {
     name: string;
-    district?: string;
-    locationDesc?: string;
+    type: string;
+    region: string;
+    description?: string;
     latitude?: number;
     longitude?: number;
-    boundaries?: unknown;
-    cadastralNumber?: string;
     passport?: WaterBodyPassport;
   }): Promise<WaterBody> => {
     return request<WaterBody>('/water-bodies', {
@@ -233,12 +251,11 @@ export const api = {
     id: string,
     body: {
       name?: string;
-      district?: string;
-      locationDesc?: string;
+      type?: string;
+      region?: string;
+      description?: string;
       latitude?: number;
       longitude?: number;
-      boundaries?: unknown;
-      cadastralNumber?: string;
       passport?: WaterBodyPassport;
     },
   ): Promise<WaterBody> => {
@@ -265,28 +282,14 @@ export const api = {
   createWaterBodyMeasurement: async (
     id: string,
     body: {
-      recordDate?: string;
-      ph?: number;
-      dissolvedGases?: string;
-      biogenicCompounds?: string;
-      permanganateOxid?: number;
-      mineralization?: number;
-      salinity?: number;
-      hardness?: number;
-      calcium?: number;
-      magnesium?: number;
-      chlorides?: number;
-      sulfates?: number;
-      hydrocarbonates?: number;
-      potassiumSodium?: number;
-      overgrowthPercent?: number;
-      overgrowthDegree?: string;
-      phytoplanktonDev?: string;
-      zooplanktonTaxa?: string;
-      zooplanktonGroups?: string;
-      zoobenthosTaxa?: string;
-      zoobenthosGroups?: string;
-      trophicStatus?: string;
+      date?: string;
+      waterLevel?: number;
+      temperature?: number;
+      pH?: number;
+      oxygen?: number;
+      transparency?: number;
+      turbidity?: number;
+      notes?: string;
     },
   ): Promise<Measurement> => {
     return request<Measurement>(`/water-bodies/${id}/measurements`, {

@@ -15,37 +15,17 @@ import {
 import { Measurement } from '@/types';
 
 type MetricOption = {
-  key:
-    | 'ph'
-    | 'turbidity'
-    | 'permanganateOxid'
-    | 'mineralization'
-    | 'salinity'
-    | 'hardness'
-    | 'calcium'
-    | 'magnesium'
-    | 'chlorides'
-    | 'sulfates'
-    | 'hydrocarbonates'
-    | 'potassiumSodium'
-    | 'overgrowthPercent';
+  key: 'waterLevel' | 'temperature' | 'pH' | 'oxygen' | 'transparency' | 'turbidity';
   label: string;
 };
 
 const metricOptions: MetricOption[] = [
-  { key: 'ph', label: 'pH' },
-  { key: 'turbidity', label: 'turbidity' },
-  { key: 'permanganateOxid', label: 'Permanganate oxidation' },
-  { key: 'mineralization', label: 'Mineralization' },
-  { key: 'salinity', label: 'Salinity' },
-  { key: 'hardness', label: 'Hardness' },
-  { key: 'calcium', label: 'Calcium' },
-  { key: 'magnesium', label: 'Magnesium' },
-  { key: 'chlorides', label: 'Chlorides' },
-  { key: 'sulfates', label: 'Sulfates' },
-  { key: 'hydrocarbonates', label: 'Hydrocarbonates' },
-  { key: 'potassiumSodium', label: 'Potassium + Sodium' },
-  { key: 'overgrowthPercent', label: 'Overgrowth percent' },
+  { key: 'waterLevel', label: 'Water level' },
+  { key: 'temperature', label: 'Temperature' },
+  { key: 'pH', label: 'pH' },
+  { key: 'oxygen', label: 'Oxygen' },
+  { key: 'transparency', label: 'Transparency' },
+  { key: 'turbidity', label: 'Turbidity' },
 ];
 
 type Props = {
@@ -60,7 +40,7 @@ function getColorByPercent(percent: number) {
 
 export function WaterQualityChart({ measurements }: Props) {
   const [selectedMetric, setSelectedMetric] =
-    useState<MetricOption['key']>('ph');
+    useState<MetricOption['key']>('pH');
 
   const currentMetric = useMemo(
     () => metricOptions.find((m) => m.key === selectedMetric) ?? metricOptions[0],
@@ -69,15 +49,15 @@ export function WaterQualityChart({ measurements }: Props) {
 
   const data = useMemo(() => {
     const prepared = [...measurements]
-      .filter((item) => item.recordDate)
+      .filter((item) => item.date)
       .sort(
         (a, b) =>
-          new Date(a.recordDate ?? '').getTime() -
-          new Date(b.recordDate ?? '').getTime(),
+          new Date(a.date ?? '').getTime() -
+          new Date(b.date ?? '').getTime(),
       )
       .map((item) => ({
-        date: item.recordDate
-          ? new Date(item.recordDate).toLocaleDateString('ru-RU')
+        date: item.date
+          ? new Date(item.date).toLocaleDateString('ru-RU')
           : '—',
         value: item[selectedMetric] ?? null,
       }))
